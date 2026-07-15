@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iceki roblox - 3D YouTube Showcase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body, html {
+            overflow: hidden;
+            background-color: #05050b;
+            color: #fff;
+            height: 100%;
+        }
+
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .ui-container {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(180deg, rgba(5,5,11,0.3) 0%, rgba(5,5,11,0.7) 100%);
+            backdrop-filter: blur(2px);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .profile-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px 50px;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 
+                        inset 0 0 20px rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            transform: translateY(50px);
+            opacity: 0;
+            animation: fadeInUp 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            width: 130px;
+            height: 130px;
+            margin: 0 auto 25px;
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff0055, #00ffcc);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(0,0,0,0.3);
+            border: 4px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 30px rgba(0, 255, 204, 0.5);
+            animation: pulseGlow 3s infinite alternate;
+        }
+
+        .channel-name {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(45deg, #fff, #a5a5ff, #00ffcc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        .roblox-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            background: rgba(255, 0, 85, 0.2);
+            color: #ff0055;
+            border: 1px solid #ff0055;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .stats-container {
+            margin: 20px 0 30px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .sub-count {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #00ffcc;
+            text-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
+        }
+
+        .sub-label {
+            font-size: 0.85rem;
+            color: #8a8a9e;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        .btn-subscribe {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 16px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(45deg, #ff0055, #ff5500);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 0, 85, 0.4);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-decoration: none;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .btn-subscribe::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-subscribe:hover::before {
+            left: 100%;
+        }
+
+        .btn-subscribe:hover {
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 0, 85, 0.6);
+        }
+
+        .btn-subscribe:active {
+            transform: scale(0.98) translateY(0);
+        }
+
+        .btn-subscribe i {
+            font-size: 1.3rem;
+            animation: bellRing 2s infinite ease-in-out;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulseGlow {
+            0% {
+                box-shadow: 0 0 20px rgba(0, 255, 204, 0.4), 0 0 40px rgba(255, 0, 85, 0.2);
+            }
+            100% {
+                box-shadow: 0 0 35px rgba(0, 255, 204, 0.7), 0 0 60px rgba(255, 0, 85, 0.5);
+            }
+        }
+
+        @keyframes bellRing {
+            0%, 100% { transform: rotate(0deg); }
+            10%, 30% { transform: rotate(15deg); }
+            20%, 40% { transform: rotate(-15deg); }
+            50% { transform: rotate(0deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <div class="ui-container">
+        <div class="profile-card">
+            
+            <div class="avatar-wrapper">
+                <div class="avatar">I</div>
+            </div>
+
+            <div class="roblox-badge"><i class="fa-solid fa-gamepad"></i> Roblox Creator</div>
+            <h1 class="channel-name">iceki roblox</h1>
+            
+            <div class="stats-container">
+                <div class="sub-count" id="count">0</div>
+                <div class="sub-label">Người Đăng Ký</div>
+            </div>
+
+            <a href="https://www.youtube.com/" target="_blank" class="btn-subscribe">
+                <i class="fa-brands fa-youtube"></i>
+                Ghé Thăm Kênh Ngay
+            </a>
+            
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <script>
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 5;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        const particleCount = 700;
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+
+        const colorPalette = [
+            new THREE.Color('#ff0055'),
+            new THREE.Color('#00ffcc'),
+            new THREE.Color('#5500ff')
+        ];
+
+        for (let i = 0; i < particleCount * 3; i += 3) {
+            positions[i] = (Math.random() - 0.5) * 12;
+            positions[i + 1] = (Math.random() - 0.5) * 12;
+            positions[i + 2] = (Math.random() - 0.5) * 12;
+
+            const randomColor = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+            colors[i] = randomColor.r;
+            colors[i + 1] = randomColor.g;
+            colors[i + 2] = randomColor.b;
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const material = new THREE.PointsMaterial({
+            size: 0.04,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+
+        const particleSystem = new THREE.Points(geometry, material);
+        scene.add(particleSystem);
+
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambientLight);
+
+        let mouseX = 0;
+        let mouseY = 0;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX - window.innerWidth / 2) / 100;
+            mouseY = (e.clientY - window.innerHeight / 2) / 100;
+        });
+
+        const countElement = document.getElementById('count');
+        let currentCount = 0;
+        const targetCount = 4250;
+        const duration = 2000;
+        const startTime = performance.now();
+
+        function animateCount(timestamp) {
+            const progress = Math.min((timestamp - startTime) / duration, 1);
+            const easeOutQuad = progress * (2 - progress);
+            currentCount = Math.floor(easeOutQuad * targetCount);
+            countElement.textContent = currentCount.toLocaleString() + "+";
+
+            if (progress < 1) {
+                requestAnimationFrame(animateCount);
+            }
+        }
+        requestAnimationFrame(animateCount);
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            particleSystem.rotation.x += 0.001;
+            particleSystem.rotation.y += 0.0015;
+
+            camera.position.x += (mouseX - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
